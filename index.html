@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Interaktif Citra Satelit Karhutla 2026</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+        }
+        #header {
+            background-color: #b71c1c;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        #header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        #header p {
+            margin: 5px 0 0 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        #map {
+            width: 100vw;
+            height: calc(100vh - 80px);
+        }
+        .info-legend {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            line-height: 1.5;
+            font-size: 13px;
+        }
+        .info-legend h4 {
+            margin: 0 0 5px;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header">
+        <h1>Peta Interaktif Penyebaran Karhutla Indonesia (Januari - Agustus 2026)</h1>
+        <p>Berdasarkan Data Resmi Luas Area Terdampak Karhutla per Provinsi (Total: 202.010,96 Ha)</p>
+    </div>
+
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        // Inisialisasi Peta (Berpusat di Indonesia)
+        var map = L.map('map').setView([-2.548926, 118.014863], 5);
+
+        // --- PILIHAN LAYER PETA ---
+        // 1. Citra Satelit (Esri World Imagery)
+        var esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        });
+
+        // 2. Peta Jalan Standar (OpenStreetMap)
+        var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map); // Set default layer ke OpenStreetMap
+
+        // Base Maps Control
+        var baseMaps = {
+            "Citra Satelit (Esri)": esriSat,
+            "Peta Standar (OSM)": osm
+        };
+        L.control.layers(baseMaps).addTo(map);
+
+        // --- DATA PROVINSI DAN KOORDINAT SERTA LUAS KARHUTLA 2026 ---
+        var karhutlaData = [
+            { province: "Aceh", lat: 4.6951, lng: 96.7494, area: 4070.48 },
+            { province: "Bali", lat: -8.4095, lng: 115.1889, area: 108.28 },
+            { province: "Bangka Belitung", lat: -2.7411, lng: 106.4406, area: 335.63 },
+            { province: "Banten", lat: -6.4058, lng: 106.0640, area: 8.28 },
+            { province: "Bengkulu", lat: -3.7929, lng: 102.2608, area: 125.15 },
+            { province: "DKI Jakarta", lat: -6.2088, lng: 106.8456, area: 0.00 },
+            { province: "Gorontalo", lat: 0.6999, lng: 122.4467, area: 455.95 },
+            { province: "Jambi", lat: -1.6101, lng: 103.6131, area: 379.00 },
+            { province: "Jawa Barat", lat: -6.9175, lng: 107.6191, area: 1892.97 },
+            { province: "Jawa Tengah", lat: -7.1510, lng: 110.1403, area: 947.97 },
+            { province: "Jawa Timur", lat: -7.5361, lng: 112.2384, area: 10835.28 },
+            { province: "Kalimantan Barat", lat: -0.2788, lng: 111.4753, area: 38310.86 },
+            { province: "Kalimantan Selatan", lat: -3.0926, lng: 115.2838, area: 8019.63 },
+            { province: "Kalimantan Tengah", lat: -1.6815, lng: 113.3824, area: 7634.46 },
+            { province: "Kalimantan Timur", lat: 0.5387, lng: 116.4194, area: 2715.76 },
+            { province: "Kalimantan Utara", lat: 3.0731, lng: 116.0414, area: 400.62 },
+            { province: "Kepulauan Riau", lat: 3.9456, lng: 108.1429, area: 5760.90 },
+            { province: "Lampung", lat: -4.5586, lng: 105.4068, area: 4890.26 },
+            { province: "Maluku", lat: -3.2385, lng: 130.1453, area: 14677.00 },
+            { province: "Maluku Utara", lat: 1.5710, lng: 127.8088, area: 589.64 },
+            { province: "Nusa Tenggara Barat", lat: -8.6529, lng: 117.3616, area: 17406.46 },
+            { province: "Nusa Tenggara Timur", lat: -8.6574, lng: 121.0794, area: 19565.16 },
+            { province: "Papua", lat: -4.2699, lng: 138.0804, area: 544.61 },
+            { province: "Papua Barat", lat: -1.3361, lng: 133.1747, area: 2496.39 },
+            { province: "Papua Barat Daya", lat: -1.2500, lng: 131.2500, area: 716.70 },
+            { province: "Papua Pegunungan", lat: -4.1000, lng: 139.0000, area: 1681.43 },
+            { province: "Papua Selatan", lat: -7.0000, lng: 139.5000, area: 25838.53 },
+            { province: "Papua Tengah", lat: -3.7500, lng: 136.0000, area: 2519.88 },
+            { province: "Riau", lat: 0.2933, lng: 101.7068, area: 15738.92 },
+            { province: "Sulawesi Barat", lat: -2.8441, lng: 119.2321, area: 865.60 },
+            { province: "Sulawesi Selatan", lat: -3.6669, lng: 119.9741, area: 1489.50 },
+            { province: "Sulawesi Tengah", lat: -1.4300, lng: 121.4456, area: 3138.10 },
+            { province: "Sulawesi Tenggara", lat: -4.1449, lng: 122.1746, area: 2735.48 },
+            { province: "Sulawesi Utara", lat: 0.6247, lng: 123.9750, area: 368.78 },
+            { province: "Sumatera Barat", lat: -0.7399, lng: 100.8000, area: 1491.07 },
+            { province: "Sumatera Selatan", lat: -3.3194, lng: 104.9145, area: 1926.23 },
+            { province: "Sumatera Utara", lat: 2.1154, lng: 99.5451, area: 1330.00 },
+            { province: "Yogyakarta", lat: -7.7956, lng: 110.3695, area: 0.00 }
+        ];
+
+        // Fungsi menentukan ukuran lingkaran berdasarkan luas area (skala proporsional)
+        function getRadius(area) {
+            if (area === 0) return 4;
+            return Math.max(Math.sqrt(area) * 800, 6000); // dalam meter (radius Leaflet circle)
+        }
+
+        // Looping data untuk menambahkan marker ke peta
+        karhutlaData.forEach(function(item) {
+            var radius = getRadius(item.area);
+            
+            // Warna indikator (Semakin luas area, warna semakin merah pekat)
+            var color = item.area > 15000 ? '#b71c1c' : (item.area > 5000 ? '#e53935' : '#ff7043');
+
+            var circle = L.circle([item.lat, item.lng], {
+                color: '#d32f2f',
+                fillColor: color,
+                fillOpacity: 0.6,
+                radius: radius
+            }).addTo(map);
+
+            // Pop-up informasi saat marker diklik
+            circle.bindPopup(`
+                <b>Provinsi:</b> ${item.province}<br>
+                <b>Luas Karhutla:</b> ${item.area.toLocaleString('id-ID')} Ha
+            `);
+        });
+
+        // Legenda Peta
+        var legend = L.control({position: 'bottomright'});
+        legend.onAdd = function (map) {
+            var div = L.createElement ? L.DomUtil.create('div', 'info-legend') : null;
+            // Menggunakan DOM Leaflet
+            var div = L.DomUtil.create('div', 'info-legend');
+            div.innerHTML = `
+                <h4>Keterangan Area</h4>
+                <i style="background: #b71c1c; width: 12px; height: 12px; display: inline-block; margin-right: 5px;"></i> > 15.000 Ha (Sangat Tinggi)<br>
+                <i style="background: #e53935; width: 12px; height: 12px; display: inline-block; margin-right: 5px;"></i> 5.000 - 15.000 Ha (Tinggi)<br>
+                <i style="background: #ff7043; width: 12px; height: 12px; display: inline-block; margin-right: 5px;"></i> < 5.000 Ha (Sedang / Rendah)<br>
+                <hr style="margin: 5px 0;">
+                <b>Total Nasional:</b> 202.010,96 Ha
+            `;
+            return div;
+        };
+        legend.addTo(map);
+    </script>
+</body>
+</html>
